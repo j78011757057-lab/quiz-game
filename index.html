@@ -53,15 +53,27 @@
   #next-btn:hover {
     background: #0056b3;
   }
+  #timer {
+    font-weight: bold;
+    margin-bottom: 15px;
+    font-size: 1.1em;
+    color: #ff4444;
+  }
+  #score-board {
+    margin-bottom: 15px;
+    font-weight: bold;
+    font-size: 1.1em;
+  }
 </style>
 </head>
 <body>
 
 <div id="quiz-container">
+  <div id="score-board">分數：0 | 題目：1/3</div>
+  <div id="timer">剩餘時間：10 秒</div>
   <div id="question">題目會出現在這裡</div>
   <div id="options"></div>
   <button id="next-btn">下一題</button>
-  <div id="score"></div>
 </div>
 
 <script>
@@ -85,10 +97,18 @@ const quizData = [
 
 let currentQuestion = 0;
 let score = 0;
+let timeLeft = 10;
+let timerInterval;
 
 function loadQuestion() {
+  clearInterval(timerInterval);
+  timeLeft = 10;
+  updateTimer();
+
   const questionObj = quizData[currentQuestion];
   document.getElementById("question").innerText = questionObj.question;
+  document.getElementById("score-board").innerText = 
+    `分數：${score} | 題目：${currentQuestion + 1}/${quizData.length}`;
 
   const optionsContainer = document.getElementById("options");
   optionsContainer.innerHTML = "";
@@ -100,16 +120,31 @@ function loadQuestion() {
     btn.onclick = () => selectAnswer(index);
     optionsContainer.appendChild(btn);
   });
+
+  timerInterval = setInterval(() => {
+    timeLeft--;
+    updateTimer();
+    if (timeLeft <= 0) {
+      clearInterval(timerInterval);
+      selectAnswer(-1); // 超時
+    }
+  }, 1000);
+}
+
+function updateTimer() {
+  document.getElementById("timer").innerText = `剩餘時間：${timeLeft} 秒`;
 }
 
 function selectAnswer(selectedIndex) {
+  clearInterval(timerInterval);
+
   const questionObj = quizData[currentQuestion];
   const optionElements = document.querySelectorAll(".option");
 
   optionElements.forEach((opt, i) => {
     if (i === questionObj.answer) {
       opt.classList.add("correct");
-    } else if (i === selectedIndex) {
+    } else if (i === selectedIndex && selectedIndex !== -1) {
       opt.classList.add("wrong");
     }
     opt.onclick = null;
@@ -126,7 +161,7 @@ document.getElementById("next-btn").onclick = () => {
     loadQuestion();
   } else {
     document.getElementById("quiz-container").innerHTML =
-      `<h2>遊戲結束！得分：${score}/${quizData.length}</h2>`;
+      `<h2>遊戲結束！<br>得分：${score}/${quizData.length}</h2>`;
   }
 };
 
