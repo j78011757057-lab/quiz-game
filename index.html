@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>線上問答遊戲</title>
+<style>
+  body {
+    font-family: Arial, sans-serif;
+    background-color: #f4f4f9;
+    margin: 0;
+    padding: 0;
+    text-align: center;
+  }
+  #quiz-container {
+    background: white;
+    max-width: 500px;
+    margin: 50px auto;
+    padding: 20px;
+    border-radius: 10px;
+    box-shadow: 0 0 10px rgba(0,0,0,0.1);
+  }
+  #question {
+    font-size: 1.2em;
+    margin-bottom: 20px;
+  }
+  .option {
+    background: #eee;
+    padding: 10px;
+    margin: 8px;
+    border-radius: 5px;
+    cursor: pointer;
+    transition: background 0.2s;
+  }
+  .option:hover {
+    background: #ddd;
+  }
+  .correct {
+    background: lightgreen !important;
+  }
+  .wrong {
+    background: pink !important;
+  }
+  #next-btn {
+    background: #007bff;
+    color: white;
+    padding: 10px 15px;
+    border: none;
+    border-radius: 5px;
+    cursor: pointer;
+    margin-top: 15px;
+  }
+  #next-btn:hover {
+    background: #0056b3;
+  }
+</style>
+</head>
+<body>
+
+<div id="quiz-container">
+  <div id="question">題目會出現在這裡</div>
+  <div id="options"></div>
+  <button id="next-btn">下一題</button>
+  <div id="score"></div>
+</div>
+
+<script>
+const quizData = [
+  {
+    question: "台灣的最高峰是？",
+    options: ["玉山", "阿里山", "雪山", "大霸尖山"],
+    answer: 0
+  },
+  {
+    question: "地球的衛星是？",
+    options: ["月球", "火星", "金星", "水星"],
+    answer: 0
+  },
+  {
+    question: "海水約佔地球表面的百分之幾？",
+    options: ["50%", "70%", "80%", "90%"],
+    answer: 1
+  }
+];
+
+let currentQuestion = 0;
+let score = 0;
+
+function loadQuestion() {
+  const questionObj = quizData[currentQuestion];
+  document.getElementById("question").innerText = questionObj.question;
+
+  const optionsContainer = document.getElementById("options");
+  optionsContainer.innerHTML = "";
+
+  questionObj.options.forEach((opt, index) => {
+    const btn = document.createElement("div");
+    btn.classList.add("option");
+    btn.innerText = opt;
+    btn.onclick = () => selectAnswer(index);
+    optionsContainer.appendChild(btn);
+  });
+}
+
+function selectAnswer(selectedIndex) {
+  const questionObj = quizData[currentQuestion];
+  const optionElements = document.querySelectorAll(".option");
+
+  optionElements.forEach((opt, i) => {
+    if (i === questionObj.answer) {
+      opt.classList.add("correct");
+    } else if (i === selectedIndex) {
+      opt.classList.add("wrong");
+    }
+    opt.onclick = null;
+  });
+
+  if (selectedIndex === questionObj.answer) {
+    score++;
+  }
+}
+
+document.getElementById("next-btn").onclick = () => {
+  currentQuestion++;
+  if (currentQuestion < quizData.length) {
+    loadQuestion();
+  } else {
+    document.getElementById("quiz-container").innerHTML =
+      `<h2>遊戲結束！得分：${score}/${quizData.length}</h2>`;
+  }
+};
+
+loadQuestion();
+</script>
+
+</body>
+</html>
